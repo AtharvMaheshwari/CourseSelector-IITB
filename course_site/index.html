@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>IIT Bombay course picker</title>
+<meta name="description" content="Search IIT Bombay courses by slot, instructor and past grades, and check your shortlist for clashes. Unofficial.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="#/">IIT Bombay course picker <span id="term"></span></a>
+  <nav aria-label="Main">
+    <a href="#/" id="nav-courses">Courses</a>
+    <a href="#/shortlist" id="nav-shortlist">Shortlist <span class="count" id="count">0</span></a>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+  <noscript><p class="message">This page needs JavaScript to search the course data.</p></noscript>
+  <p id="loading" class="message" role="status">Loading courses…</p>
+
+  <section id="view-list" class="list-view" hidden>
+    <h1 class="sr">Courses</h1>
+    <div class="search">
+      <label class="sr" for="q">Search by code, name or instructor</label>
+      <input id="q" type="search" placeholder="Code, name or instructor" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button type="button" id="toggle-filters" aria-expanded="false" aria-controls="filters">Filters</button>
+    </div>
+    <aside id="filters" class="filters" aria-label="Slots and filters">
+      <h2>Pick your free slots</h2>
+      <p class="hint" id="slot-hint">Mark one or more slots to see only the courses in them.</p>
+      <div id="slot-grid"></div>
+      <div id="slot-extra" class="more-slots"></div>
+      <div class="fields">
+        <label class="check"><input type="checkbox" id="f-run"> <span>Running this semester</span></label>
+        <div id="pick-dept"></div>
+        <div id="pick-credits"></div>
+        <div id="pick-len"></div>
+      </div>
+      <div id="grade-panel" class="grade-panel" role="group" aria-label="Past grades"></div>
+      <button type="button" id="close-filters">Show courses</button>
+    </aside>
+    <div class="results">
+      <div id="chips" class="active" hidden></div>
+      <div class="results-bar">
+        <p id="result-count" role="status" tabindex="-1"></p>
+        <label>Sort by <select id="sort">
+          <option value="">Best match</option><option value="code">Code</option><option value="name">Name</option>
+          <option value="high">Average grade, highest first</option><option value="low">Average grade, lowest first</option>
+          <option value="aa">AA share, highest first</option><option value="ab">AA+AB share, highest first</option>
+          <option value="bb">AA+AB+BB share, highest first</option><option value="bc">AA+AB+BB+BC share, highest first</option>
+          <option value="ap">AP share, highest first</option>
+          <option value="credits">Credits, most first</option></select></label>
+      </div>
+      <p id="sort-note" class="hint"></p>
+      <p id="grade-note" class="message" hidden></p>
+      <ul id="results"></ul>
+      <button type="button" id="more" hidden>Show more courses</button>
+      <p id="other-matches" class="message" hidden></p>
+    </div>
+  </section>
+
+  <article id="view-course" class="course-view" hidden></article>
+  <section id="view-shortlist" class="shortlist-view" hidden></section>
+</main>
+
+<footer>
+  <p><strong>This is an unofficial page made by a student. Check ASC before you register:</strong> slots, venues, seats and rules change after the data is saved.</p>
+  <p id="notice"></p>
+  <p id="data-date"></p>
+</footer>
+<div id="tip" role="presentation" hidden></div>
+</body>
+</html>

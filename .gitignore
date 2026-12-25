@@ -1,0 +1,10 @@
+# ASC data: may not be republished without written permission. Never commit it.
+asc_data*/
+course_site/data/
+*.xlsx
+*.csv
+*.log
+
+__pycache__/
+*.Zone.Identifier
+*:Zone.Identifier
