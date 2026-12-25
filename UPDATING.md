@@ -4,7 +4,7 @@ You need this computer, your ASC login and a terminal (Ubuntu in WSL). No AI is 
 
 Start every time with:
 
-    cd ~/iitb_misc
+    cd ~/academics/iitb_misc
 
 ## Which command?
 
@@ -87,9 +87,9 @@ Only for a new computer or if `~/asc` is gone:
     ~/asc/bin/python -m pip install playwright beautifulsoup4 openpyxl
     ~/asc/bin/python -m playwright install chromium
     gh auth login
-    git clone https://github.com/AtharvMaheshwari/CourseSelector-IITB ~/iitb_misc
+    git clone https://github.com/AtharvMaheshwari/CourseSelector-IITB ~/academics/iitb_misc
 
-If Chromium does not start, run `sudo ~/asc/bin/python -m playwright install-deps chromium`. Then copy your saved `asc_data_all` folder into `~/iitb_misc`. The push approval popup is a setting of the old computer (`~/.config/git/hooks`) and does not come with the clone.
+If Chromium does not start, run `sudo ~/asc/bin/python -m playwright install-deps chromium`. Then copy your saved `asc_data_all` folder into `~/academics/iitb_misc`. The push approval popup is a setting of the old computer (`~/.config/git/hooks`) and does not come with the clone.
 
 ## Rules to keep
 
