@@ -25,6 +25,8 @@ Examples:
                                                  are not running too (takes hours)
 
 Ctrl+C stops it. Run the same command again and it carries on where it left off.
+Later runs read the lists again but keep old grades and unchanged course details.
+UPDATING.md explains how to refresh the data and the site.
 
 Good to know:
   * Your password never reaches this script, and it does not save cookies.
@@ -64,9 +66,10 @@ SEMESTERS = {1: "Autumn", 2: "Spring", 3: "Summer", 4: "Winter"}
 LOAD_MS = 60_000            # how long one page may take
 CLICK_MARGIN = 0.2          # clicks reach ASC with a varying lag; keeps gaps above the delay
 SIGN_IN_MINUTES = 15
-# Saved pages are reused for this long, so a stopped run can carry on.
-KEEP_HOURS = {"running": 12, "catalogue": 7 * 24, "prereqs": 7 * 24,
-              "details": 60 * 24, "grades": 60 * 24}
+# Lists are read again when the saved copy is older than this many hours. Course details
+# and grades are kept for good: see details_current() and grades_final().
+KEEP_HOURS = {"running": 12, "catalogue": 7 * 24, "prereqs": 7 * 24}
+RECHECK_GRADES_DAYS = 7     # how often to look again at grades that may still change
 NOTICE = ("Source: asc.iitb.ac.in. ASC's home page states that this information is owned by "
           "IIT Bombay and cannot be republished without written permission from the "
           "Director, IIT Bombay.")
@@ -633,18 +636,33 @@ class Store:
         part.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
         part.replace(path)
 
+    def saved_at(self, kind, name):
+        path = self._path(kind, name)
+        return path.stat().st_mtime if path.exists() else 0
+
     def load(self, kind, name):
         path = self._path(kind, name)
         if not path.exists():
             return None
         saved = path.stat().st_mtime
-        if saved < self.not_before or time.time() - saved > KEEP_HOURS[kind] * 3600:
+        if saved < self.not_before or time.time() - saved > KEEP_HOURS.get(kind, float("inf")) * 3600:
             return None
         return json.loads(path.read_text(encoding="utf-8"))
 
     def all(self, kind):
         return [json.loads(p.read_text(encoding="utf-8"))
                 for p in sorted((self.folder / kind).glob("*.json"))]
+
+
+def details_current(saved, modified_on):
+    """Whether saved course details are still what ASC has, going by the catalogue's date."""
+    return bool(saved) and not (modified_on and modified_on > (saved.get("last_update") or "")[:10])
+
+
+def grades_final(year, sem, saved_at):
+    """Whether grades were read long enough after the semester (3 months) to be final."""
+    end = {1: dt.date(year, 12, 15), 2: dt.date(year + 1, 5, 15)}.get(sem, dt.date(year + 1, 7, 31))
+    return dt.date.fromtimestamp(saved_at) > end + dt.timedelta(days=90)
 
 
 # ---------------------------------------------------------------- collecting
@@ -835,7 +853,9 @@ class Scraper:
             lists += [("catalogue", r) for r in in_scope(self.store.all("catalogue"), self.args)]
         todo = {c["code"] for _, r in lists for c in r.get("rows", r.get("courses", []))}
         total = len(todo)
-        todo = {code for code in todo if not self.store.load("details", code)}
+        modified = {c["code"]: c["content_modified_on"] for r in self.store.all("catalogue") for c in r["courses"]}
+        todo = {code for code in todo
+                if not details_current(self.store.load("details", code), modified.get(code))}
         say(f"  {len(todo)} of {total} course pages to open, "
             f"{duration(len(todo), self.asc.seconds_per_page())}")
         done, lists_page = 0, {"frame": None}
@@ -898,6 +918,13 @@ class Scraper:
         now = (self.args.year, self.args.sem)
         return out + [(y, 3) for y, s in out if s == 2 and (y, 3) < now]
 
+    def _have_grades(self, code, year, sem):
+        name = f"{code} {year}-{sem}"
+        if not self.store.load("grades", name):
+            return False
+        saved = self.store.saved_at("grades", name)
+        return grades_final(year, sem, saved) or time.time() - saved < RECHECK_GRADES_DAYS * 86400
+
     def grades(self):
         past = set(self._past_semesters())
         running = {r["code"] for rec in in_scope(self.store.all("running"), self.args, self.term)
@@ -910,7 +937,7 @@ class Scraper:
                              if (o["year"], o["semester"]) in past]
         jobs = sorted(set(jobs), key=lambda j: (-j[1], -j[2], j[0]))
         total = len(jobs)
-        jobs = [j for j in jobs if not self.store.load("grades", "{} {}-{}".format(*j))]
+        jobs = [j for j in jobs if not self._have_grades(*j)]
         # Each lookup is two steps: submit the form, then ASC's Back button.
         say(f"  {len(jobs)} of {total} lookups to do, "
             f"{duration(2 * len(jobs), self.asc.seconds_per_page())}")

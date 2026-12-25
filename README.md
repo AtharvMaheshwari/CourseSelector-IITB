@@ -6,6 +6,7 @@ Search and compare IIT Bombay courses: slots, credits, past grades, and a shortl
 
 Unofficial and student-made. Always check ASC before you register.
 
+- **[UPDATING.md](UPDATING.md) explains how to refresh the data**, using `update.py`.
 - `docs/` is the site, served by GitHub Pages. See its README for how to rebuild it.
 - `asc_scraper.py` saves course data from ASC. You sign in yourself, in the browser window it opens. Setup and examples are at the top of the file.
 
