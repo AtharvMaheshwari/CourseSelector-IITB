@@ -2,9 +2,9 @@
 
 A static page for choosing courses: search, slot and credit filters, past grades, and a shortlist with a timetable and clash check. Plain HTML, CSS and JavaScript, with no build tools, trackers or outside requests.
 
-## Before you publish
+## The data
 
-**The data is not yours to publish without permission.** ASC's home page says its information is owned by IIT Bombay and cannot be republished without written permission from the Director. Pushing this folder to a public repository or to GitHub Pages republishes it (everything in `data/`). Get the permission first. GitHub Pages sites are usually public even when their repository is private.
+The information in `data/` comes from ASC and is owned by IIT Bombay. It may not be republished without written permission from the Director, IIT Bombay. Grades of sections with fewer than 5 students are not included.
 
 ## Rebuild the data
 

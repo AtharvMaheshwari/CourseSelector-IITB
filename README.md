@@ -1,6 +1,12 @@
 # IIT Bombay course picker
 
-- `asc_scraper.py` saves course data from ASC for your own use. You sign in yourself, in the browser window it opens. Setup and examples are at the top of the file.
-- `course_site/` is a static page for searching and comparing courses, built from that data. See its README.
+Search and compare IIT Bombay courses: slots, credits, past grades, and a shortlist with a timetable and clash check.
 
-**No ASC data is in this repository.** ASC states that its information belongs to IIT Bombay and cannot be republished without written permission from the Director. `.gitignore` keeps the data out; please leave it that way.
+**Site:** https://atharvmaheshwari.github.io/CourseSelector-IITB/
+
+Unofficial and student-made. Always check ASC before you register.
+
+- `docs/` is the site, served by GitHub Pages. See its README for how to rebuild it.
+- `asc_scraper.py` saves course data from ASC. You sign in yourself, in the browser window it opens. Setup and examples are at the top of the file.
+
+The course information comes from asc.iitb.ac.in and is owned by IIT Bombay. It may not be republished without written permission from the Director, IIT Bombay.

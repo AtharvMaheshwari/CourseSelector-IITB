@@ -1,6 +1,6 @@
-# ASC data: may not be republished without written permission. Never commit it.
+# Raw ASC data and logs stay on this computer. Only the site's own files in docs/data are published.
 asc_data*/
-course_site/data/
+
 *.xlsx
 *.csv
 *.log

@@ -41,7 +41,9 @@ import argparse
 import csv
 import datetime as dt
 import json
+import os
 import re
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -91,6 +93,21 @@ class Stop(Exception):
 
 def say(text=""):
     print(text, flush=True)
+
+
+def alert(text):
+    """A Windows popup, when running under WSL. Does not hold up the script."""
+    shell = "/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe"
+    if not os.path.exists(shell):
+        return
+    try:
+        subprocess.Popen(
+            [shell, "-NoProfile", "-NonInteractive", "-Command",
+             '(New-Object -ComObject WScript.Shell).Popup($env:ASC_ALERT, 840, "ASC scraper", 48 + 4096)'],
+            env={**os.environ, "ASC_ALERT": text, "WSLENV": "ASC_ALERT:" + os.environ.get("WSLENV", "")},
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError:
+        pass
 
 
 # ---------------------------------------------------------------- reading pages
@@ -672,6 +689,8 @@ class Scraper:
                 if refused > 1:
                     raise Stop(f"Stopped, because ASC refused the same page twice ({what}).\n{problem}")
                 say(f"\n{problem} Your session has probably timed out.")
+                alert("ASC signed you out. Sign in again in the scraper's browser window "
+                      f"within {SIGN_IN_MINUTES} minutes.")
                 self.asc.sign_in()
             except PageChanged as problem:
                 reset()
@@ -1140,6 +1159,7 @@ def main(argv=None):
             except Stop as reason:
                 ended, code = str(reason), 1
                 say(f"\n{ended}")
+                alert(f"The scraper has stopped.\n\n{ended}")
             if asc.is_open():
                 asc.wait_for_sign_out()
     except Stop as reason:
