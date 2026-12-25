@@ -10,4 +10,4 @@ Unofficial and student-made. Always check ASC before you register.
 - `docs/` is the site, served by GitHub Pages. See its README for how to rebuild it.
 - `asc_scraper.py` saves course data from ASC. You sign in yourself, in the browser window it opens. Setup and examples are at the top of the file.
 
-The course information comes from asc.iitb.ac.in and is owned by IIT Bombay. It may not be republished without written permission from the Director, IIT Bombay.
+The course information comes from asc.iitb.ac.in and is owned by IIT Bombay.

@@ -4,7 +4,7 @@ A static page for choosing courses: search, slot and credit filters, past grades
 
 ## The data
 
-The information in `data/` comes from ASC and is owned by IIT Bombay. It may not be republished without written permission from the Director, IIT Bombay. Grades of sections with fewer than 5 students are not included.
+The information in `data/` comes from ASC and is owned by IIT Bombay. Grades of sections with fewer than 5 students are not included.
 
 ## Rebuild the data
 

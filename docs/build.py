@@ -131,6 +131,23 @@ def tidy(text):
     return "" if len(text) < 3 else text  # ASC has placeholders such as "x"
 
 
+ROLL = re.compile(r"\b(?:\d{2}[A-Za-z]\w?\d{4,5}|\d{8,9})\b")
+
+
+def public_definition(text):
+    """ASC fills some divisions with a list of students. Never publish their roll numbers."""
+    if not text or not ROLL.search(text):
+        return text
+    parts = []
+    for part in text.split(";"):
+        if ROLL.search(part):
+            head, bar, _ = part.partition("|")
+            part = f"{head.strip()} | by roll number" if bar and not ROLL.search(head) else "by roll number"
+        if part.strip() and part.strip() not in parts:
+            parts.append(part.strip())
+    return "; ".join(parts)
+
+
 def prune(d):
     """Drop what is unknown, so that the page can treat a missing key as unknown."""
     return {k: v for k, v in d.items() if v not in (None, "", [], {})}
@@ -162,7 +179,7 @@ def detail(c, grades, lists):
             "meet": [[m["day"], m["slot"], m["start"], m["end"], m.get("venue") or r.get("venue") or ""]
                      for m in r.get("meetings") or []],
             "venue": r.get("venue"), "ins": [[i["name"], i.get("role") or ""] for i in r.get("instructors") or []],
-            "seats": r.get("seat_limit"), "cat": r.get("category"), "def": r.get("division_definition"),
+            "seats": r.get("seat_limit"), "cat": r.get("category"), "def": public_definition(r.get("division_definition")),
             "dur": r.get("duration"),
             "res": lists.add([[x.get("allowed") or "", x.get("program") or "", x.get("department") or "",
                                x.get("batch_year") or "", x.get("overridable") or ""] for x in r["restrictions"]])
